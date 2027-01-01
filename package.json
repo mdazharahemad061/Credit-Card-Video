@@ -1,0 +1,22 @@
+{
+  "name": "credit-card-v9",
+  "private": true,
+  "scripts": {
+    "voice": "python audio.py",
+    "prerender": "node check.js",
+    "render": "remotion render src/index.jsx Short out/credit_cards_v10.mp4",
+    "video": "npm run voice && npm run render",
+    "studio": "remotion studio src/index.jsx"
+  },
+  "dependencies": {
+    "@fontsource/anton": "^5",
+    "@fontsource/inter": "^5",
+    "@remotion/cli": "^4",
+    "react": "^19",
+    "react-dom": "^19",
+    "remotion": "^4",
+    "@remotion/paths": "^4",
+    "@remotion/shapes": "^4",
+    "lucide-react": "^1.96.0"
+  }
+}
