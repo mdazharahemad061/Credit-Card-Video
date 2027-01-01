@@ -55,17 +55,55 @@ export const S3 = ({q}) => {
 
 export const S4 = ({q}) => {
   const f = useCurrentFrame(); const ok = f >= q(6) - 4;
-  const shake = f >= q(4) && f < q(5) ? Math.sin(f * 1.6) * 7 : 0;
+  const unusual = useTw(q(4), 18);
+  const check = useTw(q(5), 18);
   const Row = ({at, y, I, text}) => <At x={90} y={y} w={900} h={190}><Pop at={at}><Tile w={880} h={176} style={{flexDirection:'row', justifyContent:'flex-start', gap:34, padding:'0 40px'}}>
     <I size={84} color={C.navy} /><div style={{flex:1, fontSize:50, fontWeight:800, color:C.navy}}>{text}</div><Badge size={90} at={at + 16} /></Tile></Pop></At>;
   return <>
     <Title lines={['A QUICK', '*CHECK']} size={220} />
-    {f > q(1) && f < q(3) && <div style={{position:'absolute', left:70, width:940, top:750 + ((f - q(1)) % 45) / 45 * 420, height:8, borderRadius:8, background:C.blue, opacity:.35}} />}
     <Row at={q(1)} y={760} I={Wallet} text="Enough credit?" />
     <Row at={q(2)} y={975} I={UserCheck} text="Seems like you?" />
     <At x={90} y={1200} w={900} h={220}>
       {ok ? <Pop at={q(6) - 4}><div style={{border:`9px solid ${C.blue}`, borderRadius:40, padding:'6px 60px'}}><Big size={130} color={C.blue}>APPROVED</Big></div></Pop>
-        : <Pop at={q(4)}><div style={{transform:`translateX(${shake}px)`}}><Chip bg={f >= q(5) ? '#FFF3D6' : '#FFE8E9'}>{f >= q(5) ? 'Hmm… double check' : '40 blenders at 3 a.m.?'}</Chip></div></Pop>}
+        : <Pop at={q(4)}>
+            <div style={{
+              minHeight:180,
+              borderRadius:40,
+              border:`4px solid ${C.line}`,
+              background:'#fff',
+              boxSizing:'border-box',
+              boxShadow:'0 14px 34px rgba(20,32,74,.14)',
+              display:'flex',
+              alignItems:'center',
+              gap:28,
+              padding:'24px 34px',
+              transform:`translateY(${(1 - unusual) * 28}px) scale(${.94 + unusual * .06})`,
+            }}>
+              <div style={{
+                width:110,
+                height:110,
+                borderRadius:'50%',
+                border:`8px solid ${f >= q(5) ? C.gold : C.navy}`,
+                background:f >= q(5) ? '#FFF3D6' : '#FFE8E9',
+                boxSizing:'border-box',
+                display:'flex',
+                alignItems:'center',
+                justifyContent:'center',
+                fontFamily:HEAD,
+                fontSize:58,
+                color:C.navy,
+                transform:`scale(${.9 + check * .1})`,
+              }}>{f >= q(5) ? '?' : '!'}</div>
+              <div style={{flex:1}}>
+                <div style={{fontSize:31, fontWeight:800, color:C.grey, marginBottom:8}}>
+                  {f >= q(5) ? 'Security review' : 'Unusual purchase'}
+                </div>
+                <div style={{fontSize:46, fontWeight:800, color:C.navy, whiteSpace:'nowrap'}}>
+                  {f >= q(5) ? 'Confirming this purchase…' : '40 blenders at 3 a.m.!'}
+                </div>
+              </div>
+            </div>
+          </Pop>}
     </At>
   </>;
 };

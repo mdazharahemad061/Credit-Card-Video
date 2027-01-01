@@ -31,22 +31,6 @@ const Sweep = ({at}) => {
     <div style={{position:'absolute', top:-100, height:2120, width:90, left:x + 470, background:C.line, transform:'skewX(-12deg)'}} /></>;
 };
 
-// shows where we are in the story
-const STEPS = ['The loan', 'The request', 'The check', 'The payout'];
-const Tracker = () => {
-  const now = useCurrentFrame() / t.fps;
-  const i = t.scenes.findIndex((s) => now >= s.s && now < s.e) - 1;
-  const last = t.scenes[N - 1];
-  const show = Math.min(interpolate(now, [t.scenes[1].s, t.scenes[1].s + .4], [0, 1], clamp), interpolate(now, [last.chunks[3].s - .9, last.chunks[3].s - .5], [1, 0], clamp));
-  if (show <= 0) return null;
-  return <div style={{position:'absolute', left:60, width:960, top:96, display:'flex', gap:14, opacity:show}}>
-    {STEPS.map((label, k) => { const s = t.scenes[k + 1];
-      const fill = interpolate(now, [s.s, s.e], [0, 100], clamp);
-      return <div key={label} style={{flex:1, textAlign:'center', fontSize:28, fontWeight:800, color:k === i ? C.blue : C.grey}}>
-        {label}<div style={{marginTop:12, height:12, borderRadius:12, background:'#C9D8F4', overflow:'hidden'}}><div style={{height:12, width:`${fill}%`, background:C.blue}} /></div></div>; })}
-  </div>;
-};
-
 // soft drifting shapes, periodic so the loop is invisible
 const Background = () => {
   const a = useCurrentFrame() / TOTAL * Math.PI * 2;
@@ -75,7 +59,6 @@ export const Video = () => (
     {t.scenes.map((s, i) => { const from = F(s.s); const len = (i === N - 1 ? TOTAL : F(s.e)) - from;
       return <Sequence key={i} from={from} durationInFrames={len}><Scene i={i} len={len} /></Sequence>; })}
     {t.scenes.slice(1).map((s, i) => <Sweep key={i} at={F(s.s)} />)}
-    <Tracker />
     <Caption />
   </AbsoluteFill>
 );

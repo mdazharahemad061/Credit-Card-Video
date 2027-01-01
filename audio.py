@@ -26,14 +26,33 @@ def find():
     return hits[0]
 
 def load(path):
-    from faster_whisper.audio import decode_audio
-    return decode_audio(path, sampling_rate=SR).astype("float64")
+    audio, source_sr = sf.read(path, dtype="float64", always_2d=False)
+    if audio.ndim > 1:
+        audio = audio.mean(axis=1)
+    if source_sr != SR:
+        source_positions = np.arange(len(audio), dtype="float64")
+        target_positions = np.arange(
+            int(round(len(audio) * SR / source_sr)), dtype="float64"
+        ) * source_sr / SR
+        audio = np.interp(
+            target_positions,
+            source_positions,
+            audio,
+        )
+    return audio
 
-def recognise(path):
+def recognise(audio):
     """[(word, start, end)]"""
     from faster_whisper import WhisperModel
     model = WhisperModel("base.en", device="cpu", compute_type="int8")
-    segs, _ = model.transcribe(path, word_timestamps=True, beam_size=5)
+    model_sr = model.feature_extractor.sampling_rate
+    if SR != model_sr:
+        source_positions = np.arange(len(audio), dtype="float64")
+        target_positions = np.arange(
+            int(round(len(audio) * model_sr / SR)), dtype="float64"
+        ) * SR / model_sr
+        audio = np.interp(target_positions, source_positions, audio)
+    segs, _ = model.transcribe(audio, word_timestamps=True, beam_size=5)
     return [(w.word, w.start, w.end) for s in segs for w in s.words]
 
 norm = lambda w: re.sub(r"[^a-z0-9]", "", w.lower())
@@ -62,7 +81,8 @@ def main():
     os.makedirs("public", exist_ok=True)
     pairs = [(n, c.split("|") if "|" in c else [c, c]) for n, sc in enumerate(SCENES) for c in sc]
     path = find(); print("Reading", path, "and timing the words...")
-    audio, heard = load(path), recognise(path)
+    audio = load(path)
+    heard = recognise(audio)
     words = " ".join(p[1] for _, p in pairs).split()
     spans, ratio = align(words, heard, len(audio)/SR)
     print(f"Matched {ratio:.0%} of the script to your recording.")
